@@ -166,6 +166,13 @@ class TestDomains(CheckTestCase):
         files = {"README.md": "see shady-seo.com/offer", "shady-seo.com": "x"}
         self.assert_only_failure("domains", files, "shady-seo.com")
 
+    def test_file_named_like_domain_does_not_whitelist_bare_mention(self) -> None:
+        # Only .md and .py files clear a mention: a stray file must not allow its namesake.
+        for name in ("shady-seo.com", "brand.ai"):
+            with self.subTest(name=name):
+                files = {"README.md": "사례: %s\n" % name, "assets/" + name: "x"}
+                self.assert_only_failure("domains", files, name)
+
     def test_missing_allowlist(self) -> None:
         self.assert_only_failure("domains", {"tools/allowed-domains.txt": None}, "missing or empty")
 
