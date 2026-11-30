@@ -65,6 +65,10 @@ FILE_EXTS = {"avif", "bmp", "css", "csv", "doc", "eps", "gif", "htm", "html",
              "otf", "pdf", "png", "ppt", "psd", "sql", "svg", "tif",
              "tiff", "toml", "ts", "ttf", "txt", "wav", "webm", "webp", "xls",
              "xml", "yaml", "yml"}
+# File types whose extension is also a TLD and that this repo actually holds. Only
+# these can clear a mention by existing: without the limit, a file named
+# shady-seo.com or brand.ai would whitelist the domain it is named after.
+MENTION_SUFFIXES = {".md", ".py"}
 VERIFIED_RE = re.compile(r"(?:확인일|Last verified):\s*(\d{4}-\d{2}-\d{2})")
 LOG_GREP_RE = re.compile(r"AI_BOTS='([^']+)'")
 
@@ -73,9 +77,9 @@ class Repo:
     def __init__(self, root: Path) -> None:
         self.root = root
         found = self._list_files()
-        # Every real file can clear a file-mention like `validate.py` in prose,
-        # but only non-skipped dirs are scanned as documents.
-        self.file_names = {p.name.lower() for p in found}
+        # A real .md or .py file anywhere can clear a file-mention like `validate.py`
+        # in prose, but only non-skipped dirs are scanned as documents.
+        self.file_names = {p.name.lower() for p in found if p.suffix.lower() in MENTION_SUFFIXES}
         self.files = [p for p in found if not SKIP_DIRS & set(p.relative_to(root).parts[:-1])]
 
     def _list_files(self) -> list:
