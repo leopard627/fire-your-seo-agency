@@ -1,0 +1,11 @@
+{
+  "name": "fire-your-seo-agency",
+  "plugins": [
+    {
+      "name": "fire-your-seo-agency",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

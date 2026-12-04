@@ -2,8 +2,14 @@
 
 Notable changes per release. Versions match the plugin tags
 (`fire-your-seo-agency--vX.Y.Z`); `.claude-plugin/plugin.json` and
-`.claude-plugin/marketplace.json` must carry the same version, and
+`.claude-plugin/marketplace.json` and `.codex-plugin/plugin.json` must carry the same version, and
 `tools/validate.py` fails the build when they drift apart.
+
+## 1.4.0 — 2026-12-04
+
+- Added a Codex plugin and repository marketplace. The plugin uses the same audit
+  playbook and references as the standalone skill and Claude Code plugin.
+- Added an Alpsoft homepage audit to both READMEs and updated the GEO guide example.
 
 ## 1.3.0 — 2026-11-03
 

@@ -44,6 +44,9 @@ BASE = {
     "SKILL.md": "---\nname: demo-skill\ndescription: Demo skill.\n---\n\n# Demo\n\nSee `references/geo.md`.\n",
     ".claude-plugin/plugin.json": '{"name": "demo-skill", "version": "1.0.0"}',
     ".claude-plugin/marketplace.json": '{"name": "demo-skill", "plugins": [{"name": "demo-skill", "version": "1.0.0"}]}',
+    ".codex-plugin/plugin.json": '{"name": "demo-skill", "version": "1.0.0", "skills": "./codex/skills/"}',
+    ".agents/plugins/marketplace.json": '{"name": "demo-skill", "plugins": [{"name": "demo-skill", "source": {"source": "local", "path": "./"}}]}',
+    "codex/skills/demo-skill/SKILL.md": "[Playbook](../../../SKILL.md)\n",
     "CHANGELOG.md": "# Changelog\n\n## 1.0.0 — 2026-01-01\n\n- first\n",
     "README.md": "# Demo\n\n[GEO](references/geo.md#1-첫-절) · [repo](https://github.com/leopard627/fire-your-seo-agency)\n",
     "references/geo.md": GEO,
@@ -80,6 +83,13 @@ class TestFixture(CheckTestCase):
 
 
 class TestRelease(CheckTestCase):
+    def test_codex_version_drift(self) -> None:
+        path = ".codex-plugin/plugin.json"
+        self.assert_only_failure("release", {path: BASE[path].replace("1.0.0", "1.1.0")}, "versions disagree")
+
+    def test_codex_skill_entry_missing(self) -> None:
+        self.assert_only_failure("release", {"codex/skills/demo-skill/SKILL.md": None}, "skill entry point")
+
     def test_changelog_behind_manifest(self) -> None:
         self.assert_only_failure("release", {"CHANGELOG.md": "## 0.9.0\n"}, "versions disagree")
 

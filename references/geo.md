@@ -8,18 +8,17 @@
 
 사이트 루트에 `/llms.txt` — AI에게 주는 사이트 안내서다. 형식은 마크다운:
 
-```markdown
-# 서비스명
+[알프소프트의 llms.txt](https://www.alpsoft.io/llms.txt)를 열면 회사 소개와 제품 안내를 볼 수 있다.
+같은 홈페이지를 대상으로 짧은 안내서를 작성하면 다음과 같다.
 
-> 한 문장 설명 (무엇의 1차 소스인지 명시)
+```markdown
+# 알프소프트
+
+> 기업의 첫 AI 적용 업무를 선정하고 사내 데이터를 연결해 현업과 함께 검증합니다.
 
 ## 핵심 페이지
-- [실적 캘린더](https://example.com/earnings): 국내 상장사 실적 발표 일정
-- [종목 데이터](https://example.com/stocks): 공시 기반 재무·밸류에이션
-
-## 데이터 정책
-- 출처: 공식 전자공시 기반 자체 산출, 매일 갱신
-- 인용 시 표기: example.com
+- [한국어 홈페이지](https://www.alpsoft.io/ko) — AI 도입 절차와 AlpRouter 소개
+- [영문 홈페이지](https://www.alpsoft.io/en) — 영어로 읽는 회사와 서비스 소개
 ```
 
 - [ ] `/llms.txt` (안내서) + 여력이 되면 `/llms-full.txt` (핵심 데이터 전문)

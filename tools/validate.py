@@ -147,19 +147,34 @@ def check_release(repo: Repo) -> list:
         plugin = json.loads(repo.read(".claude-plugin/plugin.json") or "")
         market = json.loads(repo.read(".claude-plugin/marketplace.json") or "")
         entry = market["plugins"][0]
+        codex = json.loads(repo.read(".codex-plugin/plugin.json") or "")
+        catalog = json.loads(repo.read(".agents/plugins/marketplace.json") or "")
+        codex_entry = catalog["plugins"][0]
+        skill_dir = codex["skills"]
+        codex_name = codex["name"]
+        codex_version = codex["version"]
+        source = codex_entry["source"]
+        catalog_name = catalog["name"]
+        entry_name = codex_entry["name"]
     except (ValueError, KeyError, IndexError, TypeError) as exc:
         return ["cannot read the plugin manifests: %r" % exc]
     names = {"SKILL.md": name, "plugin.json": plugin.get("name"),
-             "marketplace.json": market.get("name"), "marketplace plugins[0]": entry.get("name")}
+             "marketplace.json": market.get("name"), "marketplace plugins[0]": entry.get("name"),
+             "Codex plugin": codex_name, "Codex marketplace": catalog_name, "Codex entry": entry_name}
     if len(set(names.values())) != 1:
         problems.append("names disagree: %s" % names)
     changelog = re.findall(r"^## (\d+\.\d+\.\d+)", repo.read("CHANGELOG.md") or "", re.M)
     versions = {"plugin.json": plugin.get("version"), "marketplace plugins[0]": entry.get("version"),
+                "Codex plugin": codex_version,
                 "CHANGELOG.md top entry": changelog[0] if changelog else None}
     if len(set(versions.values())) != 1:
         problems.append("versions disagree: %s" % versions)
     elif not SEMVER_RE.match(str(plugin.get("version"))):
         problems.append("version %r is not X.Y.Z" % plugin.get("version"))
+    if source != {"source": "local", "path": "./"}:
+        problems.append("Codex marketplace must point to the plugin at the repository root")
+    if not isinstance(skill_dir, str) or not isinstance(name, str) or not (repo.root / skill_dir / name / "SKILL.md").is_file():
+        problems.append("Codex plugin skill entry point is missing")
     return problems
 
 

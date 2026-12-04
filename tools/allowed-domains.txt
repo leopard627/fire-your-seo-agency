@@ -24,9 +24,10 @@ commoncrawl.org/ccbot
 
 # This project and its author
 github.com/leopard627/fire-your-seo-agency
-chickstockfi.com
-threads.com/@kindainvestor
 claude.com/claude-code
+
+# Alpsoft homepage audit example
+www.alpsoft.io
 
 # README badges and charts
 img.shields.io

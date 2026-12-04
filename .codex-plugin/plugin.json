@@ -1,0 +1,11 @@
+{
+  "name": "fire-your-seo-agency",
+  "version": "1.4.0",
+  "description": "Audit and improve search visibility across Google, Bing, AI answer engines and Naver.",
+  "license": "MIT",
+  "skills": "./codex/skills/",
+  "interface": {
+    "displayName": "Fire Your SEO Agency",
+    "shortDescription": "Audit your site for search visibility and AI citations."
+  }
+}

@@ -8,18 +8,17 @@ crawlers ② read llms.txt ③ reward the *original source* much more strongly.
 
 `/llms.txt` at the site root — a site guide addressed to AI. Format is markdown:
 
-```markdown
-# Service Name
+[Alpsoft’s llms.txt](https://www.alpsoft.io/llms.txt) introduces the company and its product.
+Here is a shorter example guide for the same homepage.
 
-> One-sentence description (state what you are the primary source of)
+```markdown
+# Alpsoft
+
+> We help companies choose a first AI workflow, connect internal data and evaluate a pilot with their team.
 
 ## Key pages
-- [Earnings calendar](https://example.com/earnings): earnings release schedule for listed companies
-- [Stock data](https://example.com/stocks): filings-based financials & valuation
-
-## Data policy
-- Source: computed in-house from official filings, refreshed daily
-- Cite as: example.com
+- [Korean homepage](https://www.alpsoft.io/ko) — AI adoption process and an introduction to AlpRouter
+- [English homepage](https://www.alpsoft.io/en) — company and service overview in English
 ```
 
 - [ ] `/llms.txt` (the guide) + `/llms-full.txt` (full key data) if you can afford it

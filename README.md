@@ -16,18 +16,21 @@ A wave of services now charges monthly retainers for "AI-era search optimization
 **public standards and repeatable checklists**. When a human does it, it's a retainer.
 When your agent does it, it's a skill.
 
-This repository is a [Claude Code](https://claude.com/claude-code) skill. Install it and
+This skill runs in Codex and [Claude Code](https://claude.com/claude-code). Install it and
 your agent audits your site, fixes what's broken, and measures the results.
 
-## Built on real numbers
+## Example audit · Alpsoft homepage
 
-This is not theory. The same playbook, applied to [Chickenstock](https://www.chickstockfi.com) — a solo-built Korean stock research service:
+On December 4, 2026, we checked the [Korean homepage for Alpsoft](https://www.alpsoft.io/ko) without running JavaScript.
 
-- **1.54M search impressions in 30 days** (+85,578% MoM), 7.4K clicks
-- Pages **cited paragraph-by-paragraph by Naver's AI Briefing** (Korea's answer engine)
-- Zero ad spend — all inbound from search and AI citations
-
-The journey is documented publicly on [Threads @kindainvestor](https://www.threads.com/@kindainvestor).
+| Lane | What the public page shows |
+|---|---|
+| SEO | The Korean page returns HTTP 200. Its canonical URL matches the Korean homepage entry in the [sitemap](https://www.alpsoft.io/sitemap.xml). |
+| AEO | The first heading says “기업의 AI 전환을 돕습니다.” (“We help businesses adopt AI.”). The next paragraph explains how the team picks a workflow and connects internal data. |
+| GEO | The [robots.txt](https://www.alpsoft.io/robots.txt) explicitly allows GPTBot and PerplexityBot. The [llms.txt](https://www.alpsoft.io/llms.txt) introduces the company and AlpRouter. |
+| LLMO | The Organization markup pairs the English name `Alpsoft` with the Korean name `알프소프트`. Testing whether a model recognizes both names requires a separate query. |
+| NEO | The HTML includes a Naver site-verification tag. Indexing status requires a Search Advisor check, and AI Briefing citations require checking actual search results. |
+| Content | The HTML links to the [Korean newsletter RSS feed](https://www.alpsoft.io/ko/newsletter/feed.xml), which returns HTTP 200. |
 
 ## The five lanes
 
@@ -53,6 +56,30 @@ and cited", not "posts published".
 
 ## Install
 
+### Codex
+
+Register the repository marketplace and install the plugin from your terminal.
+
+```bash
+codex plugin marketplace add leopard627/fire-your-seo-agency
+codex plugin add fire-your-seo-agency@fire-your-seo-agency
+```
+
+To install from a local checkout, run `codex plugin marketplace add .` from the repository root for the first command. After installation, invoke the skill in a Codex conversation.
+
+```text
+$fire-your-seo-agency:fire-your-seo-agency audit https://www.alpsoft.io/ko
+```
+
+For a standalone skill install, choose one of these two locations.
+
+```bash
+git clone https://github.com/leopard627/fire-your-seo-agency.git .agents/skills/fire-your-seo-agency   # project
+git clone https://github.com/leopard627/fire-your-seo-agency.git ~/.agents/skills/fire-your-seo-agency # personal
+```
+
+### Claude Code
+
 As a plugin (recommended — one command, easy updates):
 
 ```
@@ -70,31 +97,13 @@ git clone https://github.com/leopard627/fire-your-seo-agency.git .claude/skills/
 git clone https://github.com/leopard627/fire-your-seo-agency.git ~/.claude/skills/fire-your-seo-agency
 ```
 
-For Codex, put it under `.agents/skills` (no need to commit a copy into your repo):
-
-```bash
-git clone https://github.com/leopard627/fire-your-seo-agency.git .agents/skills/fire-your-seo-agency   # project
-git clone https://github.com/leopard627/fire-your-seo-agency.git ~/.agents/skills/fire-your-seo-agency # personal
-```
-
-Then in Claude Code:
+After installing the plugin, run the example audit in Claude Code. Replace the URL to audit your own site.
 
 ```
-/fire-your-seo-agency audit my site
+/fire-your-seo-agency:fire-your-seo-agency audit https://www.alpsoft.io/ko
 ```
 
-Your agent starts with a crawler-eye audit and returns a scorecard like this before
-touching anything:
-
-| Lane | Status | Evidence |
-|---|---|---|
-| SEO | ⚠️ | Body is SSR'd, but 214 detail pages missing from sitemap |
-| AEO | ❌ | No direct-answer first paragraphs; FAQ structured data: 0 |
-| GEO | ❌ | No llms.txt; GPTBot/PerplexityBot policy undecided in robots.txt |
-| LLMO | ⚠️ | Brand name spelled 3 different ways across surfaces |
-| NEO | ❌ | Not registered in Naver Search Advisor |
-
-…then proposes priorities, implements them, and schedules the re-measurement.
+For a skill installed via git clone, use the command name `/fire-your-seo-agency`.
 
 ## What it does
 
@@ -128,6 +137,8 @@ references/
   content.md          ← content ops (sub-blog · content model · backlog · publish gate · refresh)
   measure.md          ← the measurement loop (fixing it is not the finish line)
   en/                 ← English mirrors of all reference docs (for human readers)
+.codex-plugin/        ← Codex plugin manifest
+.agents/plugins/      ← Codex marketplace catalog
 .claude-plugin/       ← plugin & marketplace manifests (/plugin install support)
 tools/                ← repository checks (validate.py) + outbound domain allowlist
 tests/                ← unit tests for the checks

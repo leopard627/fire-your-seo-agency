@@ -15,18 +15,21 @@
 대행 서비스가 쏟아지고 있습니다. 그런데 그들이 하는 일의 대부분은 **공개된 표준 문서와
 반복 가능한 체크리스트**입니다. 사람이 하면 용역이지만, AI 에이전트가 하면 스킬입니다.
 
-이 저장소는 [Claude Code](https://claude.com/claude-code) 스킬입니다. 설치하면 당신의 에이전트가
+이 스킬은 Codex와 [Claude Code](https://claude.com/claude-code)에서 사용할 수 있습니다. 설치하면 당신의 에이전트가
 사이트를 진단하고, 고칠 것을 직접 고치고, 결과를 측정합니다.
 
-## 만든 사람의 실측
+## 진단 예시 · 알프소프트 홈페이지
 
-이 스킬은 이론이 아닙니다. 1인 개발 증권 서비스 [치킨스탁](https://www.chickstockfi.com)에 같은 플레이북을 적용해서:
+2026년 12월 4일, 자바스크립트를 실행하지 않고 [알프소프트 한국어 홈페이지](https://www.alpsoft.io/ko)를 조회했습니다.
 
-- 30일 검색 노출 **153.9만 회** (전월 대비 +85,578%), 클릭 7.4천
-- **네이버 AI 브리핑이 문단마다 인용하는 페이지** 확보 (교과서적 인용 카드 노출)
-- 마케팅비 0원 — 전부 검색·AI 인용 유입
-
-과정은 [Threads @kindainvestor](https://www.threads.com/@kindainvestor)에서 공개적으로 기록하고 있습니다.
+| 레인 | 홈페이지에서 확인한 내용 |
+|---|---|
+| SEO | 한국어 페이지가 HTTP 200으로 응답합니다. HTML의 canonical과 [사이트맵](https://www.alpsoft.io/sitemap.xml)에 같은 한국어 URL이 있습니다. |
+| AEO | 첫 제목은 “기업의 AI 전환을 돕습니다.”입니다. 바로 다음 문단에서 첫 적용 업무를 고르고 사내 데이터를 연결하는 과정을 설명합니다. |
+| GEO | [robots.txt](https://www.alpsoft.io/robots.txt)는 GPTBot과 PerplexityBot을 명시적으로 허용합니다. [llms.txt](https://www.alpsoft.io/llms.txt)에는 회사와 AlpRouter 소개가 있습니다. |
+| LLMO | Organization 구조화 데이터에 영문명 `Alpsoft`와 한국어 이름 `알프소프트`가 함께 들어 있습니다. 모델이 두 이름을 같은 회사로 인식하는지는 별도 질의로 확인해야 합니다. |
+| NEO | HTML에 네이버 소유 확인 메타 태그가 있습니다. 색인 상태는 서치어드바이저에서, AI 브리핑 인용은 실제 검색 결과에서 확인해야 합니다. |
+| 콘텐츠 | HTML이 [한국어 뉴스레터 RSS](https://www.alpsoft.io/ko/newsletter/feed.xml)를 안내하고, 피드가 HTTP 200으로 응답합니다. |
 
 ## 다섯 레인
 
@@ -50,6 +53,30 @@ frontmatter 콘텐츠 모델, 모든 글이 통과해야 하는 발행 게이트
 
 ## 설치
 
+### Codex
+
+터미널에서 이 저장소의 마켓플레이스를 등록하고 플러그인을 설치합니다.
+
+```bash
+codex plugin marketplace add leopard627/fire-your-seo-agency
+codex plugin add fire-your-seo-agency@fire-your-seo-agency
+```
+
+로컬 체크아웃에서 설치하려면 첫 번째 명령을 저장소 루트에서 `codex plugin marketplace add .`로 실행하세요. 설치 후 Codex 대화에서 스킬을 호출할 수 있습니다.
+
+```text
+$fire-your-seo-agency:fire-your-seo-agency https://www.alpsoft.io/ko 진단해줘
+```
+
+독립 스킬로 설치할 경우, 아래 두 경로 중 하나를 선택하세요.
+
+```bash
+git clone https://github.com/leopard627/fire-your-seo-agency.git .agents/skills/fire-your-seo-agency   # 프로젝트
+git clone https://github.com/leopard627/fire-your-seo-agency.git ~/.agents/skills/fire-your-seo-agency # 개인
+```
+
+### Claude Code
+
 플러그인으로 (권장 — 한 줄 설치, 업데이트 쉬움):
 
 ```
@@ -67,30 +94,13 @@ git clone https://github.com/leopard627/fire-your-seo-agency.git .claude/skills/
 git clone https://github.com/leopard627/fire-your-seo-agency.git ~/.claude/skills/fire-your-seo-agency
 ```
 
-Codex에서는 `.agents/skills` 아래에 두면 됩니다 (복사본을 저장소에 커밋할 필요 없음):
-
-```bash
-git clone https://github.com/leopard627/fire-your-seo-agency.git .agents/skills/fire-your-seo-agency   # 프로젝트
-git clone https://github.com/leopard627/fire-your-seo-agency.git ~/.agents/skills/fire-your-seo-agency # 개인
-```
-
-그리고 Claude Code에서:
+플러그인 설치 후 Claude Code에서 위 예시를 다시 진단할 수 있습니다. 다른 사이트를 진단하려면 주소를 바꾸세요.
 
 ```
-/fire-your-seo-agency 내 사이트 진단해줘
+/fire-your-seo-agency:fire-your-seo-agency https://www.alpsoft.io/ko 진단해줘
 ```
 
-에이전트는 손대기 전에 크롤러의 눈으로 진단부터 하고, 이런 점수표를 먼저 보여줍니다:
-
-| 레인 | 상태 | 근거 |
-|---|---|---|
-| SEO | ⚠️ | 본문은 SSR이나 상세 페이지 214건이 사이트맵에 누락 |
-| AEO | ❌ | 첫 문단 직답 없음, FAQ 구조화 데이터 0건 |
-| GEO | ❌ | llms.txt 없음, robots.txt에 AI 크롤러 정책 미정 |
-| LLMO | ⚠️ | 브랜드명 표기가 표면마다 3가지로 갈림 |
-| NEO | ❌ | 네이버 서치어드바이저 미등록 |
-
-…그다음 우선순위를 제안하고, 구현하고, 재측정 일정을 잡습니다.
+git clone으로 스킬을 설치했다면 명령 이름은 `/fire-your-seo-agency`입니다.
 
 ## 무엇을 하나
 
@@ -124,6 +134,8 @@ references/
   content.md          ← 콘텐츠 운영 (서브 블로그·콘텐츠 모델·백로그·발행 게이트·갱신)
   measure.md          ← 측정 루프 (고치고 끝이 아니다)
   en/                 ← 전체 레퍼런스 영문 미러 (사람 독자용)
+.codex-plugin/        ← Codex 플러그인 매니페스트
+.agents/plugins/      ← Codex 마켓플레이스 목록
 .claude-plugin/       ← 플러그인·마켓플레이스 매니페스트 (/plugin 설치 지원)
 tools/                ← 저장소 검사(validate.py) + 외부 도메인 허용 목록
 tests/                ← 검사별 단위 테스트
