@@ -18,6 +18,28 @@
 이 스킬은 Codex와 [Claude Code](https://claude.com/claude-code)에서 사용할 수 있습니다. 설치하면 당신의 에이전트가
 사이트를 진단하고, 고칠 것을 직접 고치고, 결과를 측정합니다.
 
+## v1.5.0 · AI 개인비서도 예약 링크를 찾을 수 있을까요?
+
+“저녁 코스 가격이랑 예약 링크를 찾아주세요.” 뮤즈(Muse), 클로드 듀엣(Claude Duet),
+닷(ChatGPT Dots), 피클(Pickle), 키링(Keyring), 인스팅트(Instinct) 등 개인비서가
+이런 요청을 받았을 때 필요한 정보를 점검합니다. 스킬이 빠진 정보를 찾아 공개 페이지를
+수정하고, 같은 조건으로 다시 검사합니다.
+
+2026년 12월 15일, [알프소프트 홈페이지](https://www.alpsoft.io/ko)의 첫 HTML에서 상담 링크를,
+[상담 페이지](https://www.alpsoft.io/ko/contact)에서 입력란 6개의 이름과 전송 버튼을 확인했습니다.
+아래 명령으로 저장소 루트에서 재현할 수 있습니다.
+
+```bash
+set -o pipefail
+curl -fsSL --compressed --max-time 20 https://www.alpsoft.io/ko |
+  python3 tools/agent_readability.py --text '기업의 AI 전환을 돕습니다.' --link '/ko/contact'
+curl -fsSL --compressed --max-time 20 https://www.alpsoft.io/ko/contact |
+  python3 tools/agent_readability.py --field '문의 유형' --field '이메일 *' --button '상담 요청 보내기'
+```
+
+위 결과는 HTML 검사입니다. 브라우저 이동과 실제 비서별 답변은
+[개인비서 진단 가이드](./references/agents.md)에 따라 별도로 측정합니다.
+
 ## 진단 예시 · 알프소프트 홈페이지
 
 2026년 12월 4일, 자바스크립트를 실행하지 않고 [알프소프트 한국어 홈페이지](https://www.alpsoft.io/ko)를 조회했습니다.
@@ -129,6 +151,7 @@ references/
   seo.md              ← 기술 SEO 체크리스트 + 실전 함정
   aeo.md              ← 답변엔진 최적화 (Bing 등록·AI Overviews·Copilot·E-E-A-T)
   geo.md              ← 생성엔진 최적화 (AI 크롤러 정책·llms.txt·1차 소스)
+  agents.md           ← AI 개인비서가 공개 정보·링크·입력란을 찾는지 진단
   llmo.md             ← 모델 인지 최적화 (브랜드 엔티티)
   neo-naver.md        ← 네이버 (서치어드바이저·AI 브리핑·블로그 투트랙)
   content.md          ← 콘텐츠 운영 (서브 블로그·콘텐츠 모델·백로그·발행 게이트·갱신)
@@ -137,7 +160,7 @@ references/
 .codex-plugin/        ← Codex 플러그인 매니페스트
 .agents/plugins/      ← Codex 마켓플레이스 목록
 .claude-plugin/       ← 플러그인·마켓플레이스 매니페스트 (/plugin 설치 지원)
-tools/                ← 저장소 검사(validate.py) + 외부 도메인 허용 목록
+tools/                ← 개인비서 HTML 검사(agent_readability.py) + 저장소 검사(validate.py) + 외부 도메인 허용 목록
 tests/                ← 검사별 단위 테스트
 .github/workflows/    ← 푸시·PR마다 검사·테스트, 매월 크롤러 표 신선도 점검
 ```

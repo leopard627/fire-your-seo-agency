@@ -1,8 +1,8 @@
 # GEO — Generative Engine Optimization (ChatGPT · Perplexity · Claude)
 
-The lane that makes generative AI **cite you as the primary source** when it reads the web
-through browsing/search tools. It overlaps with AEO, but generative engines ① run different
-crawlers ② read llms.txt ③ reward the *original source* much more strongly.
+Publish sources that AI answers can cite and check whether assistants can find the facts
+and the next link. Treat `llms.txt` as a supplementary guide. Test the public pages directly
+since support varies by service.
 
 ## 1. llms.txt
 
@@ -28,42 +28,37 @@ Here is a shorter example guide for the same homepage.
 
 ## 2. Decide your AI crawler policy
 
-AI crawlers come in **three kinds by purpose**, and your robots.txt policy should be
-written per purpose. No policy = leaving it to chance:
+Separate policies by purpose. Browser tokens here are for log analysis.
 
-| Purpose | Representative User-agents | What blocking costs you |
+| Purpose | Representative User-agents | What to check |
 |---|---|---|
-| **Training** (model training data) | GPTBot, ClaudeBot, Google-Extended, CCBot, Applebot-Extended | future models knowing your brand (LLMO) |
-| **Search indexing** (AI search's own index) | OAI-SearchBot, Claude-SearchBot, PerplexityBot | citations in ChatGPT/Claude/Perplexity search |
-| **Live fetch** (page loads at question time) | ChatGPT-User, Perplexity-User, Claude-User, Google-Agent | direct citations & traffic at answer time |
+| **Training and collection** | GPTBot, ClaudeBot, Google-Extended, CCBot, Applebot-Extended, meta-externalagent | Publisher policy on training and product improvement |
+| **Search indexing** | OAI-SearchBot, Claude-SearchBot, PerplexityBot, meta-webindexer | Pages intended for search and citation |
+| **User-requested fetch** | ChatGPT-User, Perplexity-User, Claude-User, meta-externalfetcher | Response for the requested page |
+| **Delegated browser** | Claude-Agent, Google-Agent | Reading and navigating public pages in a browser |
+
+If `User-agent: *` already allows public paths, new assistants need no separate group.
+Under the [robots.txt standard](https://www.rfc-editor.org/rfc/rfc9309.html#section-2.2.1),
+a specific group does not inherit wildcard exclusions. This **example** allows public
+pages and excludes private paths. Enforce access control on the server.
 
 ```
-# If citations are the goal, Allow across the board is the default
-User-agent: GPTBot
+User-agent: *
 Allow: /
-User-agent: OAI-SearchBot
-Allow: /
-User-agent: ChatGPT-User
-Allow: /
-User-agent: ClaudeBot
-Allow: /
-User-agent: Claude-SearchBot
-Allow: /
-User-agent: Claude-User
-Allow: /
-User-agent: PerplexityBot
-Allow: /
-User-agent: Perplexity-User
-Allow: /
+Disallow: /private/
 ```
 
-If your content is an asset and you only want to block **training**, Disallow only the
-first row — blocking search/fetch along with it kills citation traffic itself.
-The roster changes — check the date below and recheck each vendor's docs quarterly.
+Decide training policy separately. Meta uses `meta-externalagent` for training and product
+indexing, `meta-webindexer` for AI search and `meta-externalfetcher` for user requests.
+Check browser access such as `Claude-Agent` in the [personal assistant audit](agents.md).
+Review the official documentation quarterly.
 
-> Last verified: 2026-11-03 against each vendor's official docs: [OpenAI](https://developers.openai.com/api/docs/bots) ·
+> Last verified: 2026-12-15 — [OpenAI](https://developers.openai.com/api/docs/bots) ·
 > [Anthropic](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler) ·
-> [Google](https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers) ·
+> [Claude-Agent](https://support.claude.com/en/articles/18234133-how-do-anthropic-hosted-browsers-identify-themselves-when-they-browse-the-web-on-a-user-s-behalf) ·
+> [Meta](https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers) ·
+> [Google-Extended](https://developers.google.com/crawling/docs/google-extended) ·
+> [Google-Agent](https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers) ·
 > [Perplexity](https://docs.perplexity.ai/guides/bots) · [Apple](https://support.apple.com/en-us/119829) ·
 > [Common Crawl](https://commoncrawl.org/ccbot)
 
@@ -74,7 +69,7 @@ The roster changes — check the date below and recheck each vendor's docs quart
 - Blocking `Google-Extended` leaves Google Search untouched — AI Overviews and AI Mode are
   part of Search and are governed by your Googlebot rules. To limit what AI features show,
   use `nosnippet`, `data-nosnippet` and `max-snippet`
-- `ChatGPT-User`, `Perplexity-User` and `Google-Agent` fetch on a user's request, and their
+- `ChatGPT-User`, `Perplexity-User`, `meta-externalfetcher` and `Google-Agent` fetch on a user's request, and their
   vendors say they **may not follow robots.txt**. Don't assume a Disallow stops them
   (`Claude-User` is documented as honoring robots.txt)
 - ⚠️ **Your CDN/WAF decides first**: if a bot-blocking setting (Cloudflare and the like)
@@ -101,5 +96,4 @@ else's data loses the citation to the original.
 
 - Ask real questions in Perplexity and ChatGPT (search mode) and check whether your domain
   appears in the source list
-- Not appearing? Check in order: llms.txt exists → crawlers allowed → that page is SSR →
-  a competing original source exists
+- If missing, check crawler access, initial HTML and competing original sources in order.

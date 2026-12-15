@@ -12,17 +12,24 @@
 - AI 인용: 대상 질문 5~10개를 Perplexity·ChatGPT·네이버 AI 브리핑에 실제로 던져
   출처 인용 여부를 O/X로 기록
 - 색인 수: `site:도메인` 결과 수 + GSC 색인 페이지 수 (Bing도 `site:`로 확인)
-- **AI 크롤러 방문 수**: 서버 로그에서 GPTBot·PerplexityBot·ClaudeBot 등의 방문 추이.
-  크롤링이 와야 인용이 온다 — 인용보다 먼저 움직이는 선행 지표다
+- **AI 요청**은 검색·학습·사용자 열람·브라우저로 나눠 기록한다. User-Agent는 후보를
+  찾는 신호다. 방문 수로 특정 비서의 이용이나 답변 인용을 단정하지 않는다.
+- **[개인비서 과제](agents.md)**는 같은 URL·질문으로 변경 전후에 검사한다. 날짜, 서비스,
+  HTML에서 확인한 사실·링크, 브라우저 이동 성공, 실제 비서가 돌려준 값·URL의 일치 여부를
+  기록한다. 미측정은 성공률의 분모에서 뺀다.
 
 ```bash
-# 접근 로그에서 AI 크롤러 방문 집계 (선행 지표)
-AI_BOTS='GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|CCBot|Google-Agent'
-grep -ciE "$AI_BOTS" access.log
-# 응답 코드 분포 — 403·429가 보이면 CDN·WAF가 막고 있다 (combined 로그 형식의 9번째 필드)
-grep -iE "$AI_BOTS" access.log | awk '{print $9}' | sort | uniq -c
-# 로그 접근이 없으면: Cloudflare/Vercel 등 호스팅 대시보드의 봇 트래픽 분류로 대체
+# 표준 combined 로그에서 User-Agent 필드만 집계한다.
+AI_BOTS='GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|CCBot|meta-externalagent|meta-webindexer|meta-externalfetcher|Claude-Agent|Google-Agent'
+awk -F'"' -v bots="$AI_BOTS" '
+  match(tolower($6), tolower(bots)) {
+    split($3, response, " ")
+    print substr(tolower($6), RSTART, RLENGTH), response[1]
+  }' access.log | sort | uniq -c
 ```
+
+403·429가 보이면 해당 경로의 CDN·WAF 설정과 서버 로그를 확인한다.
+로그 접근이 없으면 호스팅 대시보드에서 확인 가능한 범위만 보고한다.
 
 ## 2. 재측정 일정 — 작업의 일부다
 

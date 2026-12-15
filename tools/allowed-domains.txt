@@ -21,6 +21,16 @@ developers.google.com/crawling
 docs.perplexity.ai/guides/bots
 support.apple.com/en-us/119829
 commoncrawl.org/ccbot
+developers.facebook.com/documentation/sharing/webmasters/web-crawlers
+www.rfc-editor.org/rfc/rfc9309.html
+
+# Browser identification, crawlable links and form labels (references/agents.md)
+www.meta.com/help/superintelligence/2124746764949121
+support.claude.com/en/articles/18234133-how-do-anthropic-hosted-browsers-identify-themselves-when-they-browse-the-web-on-a-user-s-behalf
+help.openai.com/en/articles/20001530-getting-started-with-your-dot
+developers.openai.com/commerce/agent-access
+developers.google.com/search/docs/crawling-indexing/links-crawlable
+www.w3.org/WAI/tutorials/forms/labels
 
 # This project and its author
 github.com/leopard627/fire-your-seo-agency

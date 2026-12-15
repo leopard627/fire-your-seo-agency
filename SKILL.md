@@ -1,6 +1,6 @@
 ---
 name: fire-your-seo-agency
-description: SEO·AEO·GEO·LLMO·NEO(네이버) 다섯 레인을 진단하고 직접 구현하며, 인용되는 콘텐츠를 계속 생산하는 서브 블로그·콘텐츠 운영 파이프라인까지 세팅하는 스킬. 사이트를 검색엔진·답변엔진·생성 AI·네이버 AI 브리핑이 인용하는 1차 소스로 만든다. "SEO 해줘", "AI에 인용되게 해줘", "네이버 노출 늘려줘", "llms.txt 만들어줘", "블로그 만들어줘/글 써줘", "콘텐츠 백로그·캘린더 잡아줘", "낡은 글 갱신해줘" 류 요청에 사용. Use for "audit my site's SEO", "get my site cited by ChatGPT/Perplexity/AI Overviews", "improve search visibility", "create llms.txt", "answer engine / generative engine optimization", "set up a blog that gets cited", "content backlog / calendar / refresh", and any AI-search-visibility request.
+description: SEO·AEO·GEO·LLMO·NEO(네이버) 다섯 레인을 진단하고 직접 구현하며, 인용되는 콘텐츠를 계속 생산하는 서브 블로그·콘텐츠 운영 파이프라인까지 세팅하는 스킬. 사이트를 검색엔진·답변엔진·생성 AI·네이버 AI 브리핑이 인용하는 1차 소스로 만든다. "AI 개인비서가 우리 사이트를 잘 읽게 해줘", "SEO 해줘", "AI에 인용되게 해줘", "네이버 노출 늘려줘", "llms.txt 만들어줘", "블로그 만들어줘/글 써줘", "콘텐츠 백로그·캘린더 잡아줘", "낡은 글 갱신해줘" 류 요청에 사용. Use for personal AI assistant access (Meta Muse, Claude Duet, ChatGPT Dots, Pickle, Keyring, Instinct), "audit my site's SEO", "get my site cited by ChatGPT/Perplexity/AI Overviews", "improve search visibility", "create llms.txt", "answer engine / generative engine optimization", "set up a blog that gets cited", "content backlog / calendar / refresh", and any AI-search-visibility request.
 ---
 
 # fire-your-seo-agency — 운영 절차
@@ -54,9 +54,12 @@ curl -sL https://example.com/sitemap.xml | grep -o '<lastmod>[^<]*' | sort | tai
 | SEO | ⚠️ | 본문은 SSR이나 사이트맵에 상세 페이지 누락 |
 | AEO | ❌ | FAQ 구조화 데이터 0건 |
 | … | | |
+| 개인비서 | ⚠️ | 가격은 첫 HTML에 있지만 예약 링크는 스크립트로만 이동 |
 | 콘텐츠 | ⚠️ | 블로그 34건이나 질문 매핑 0건, 최근 90일 발행 0 |
 
-다섯 레인 아래에 **콘텐츠 운영** 행을 하나 더 둔다 (서브 블로그 유무·질문 매핑·발행 리듬).
+다섯 레인 아래에 **개인비서**와 **콘텐츠 운영** 행을 둔다. 개인비서는 `references/agents.md`에
+따라 대표 과제 하나를 고르고, 공개 페이지의 첫 HTML을 이 스킬 루트의
+`tools/agent_readability.py`로 검사해 수정 전 기준선을 남긴다. 콘텐츠는 서브 블로그 유무·질문 매핑·발행 리듬을 본다.
 
 진단 후 사용자에게 **우선순위 제안**을 하고 승인받아 진행한다. 코드베이스 접근이 가능하면
 직접 고치고, 아니면 고칠 것을 파일·라인 수준으로 특정해 전달한다.
@@ -80,6 +83,11 @@ JSON-LD → canonical → 함정 점검(404 캐시 베이크, CSR 바일아웃).
 `references/aeo.md` → `references/geo.md` → `references/llmo.md` 순서로 실행한다.
 겹치는 작업(구조화 데이터, 인용 가능한 문단)은 한 번만 하되, 세 레인의 검증 기준을
 각각 통과시킨다.
+
+뮤즈·듀엣·닷(닷츠)·피클·키링·인스팅트 등 **AI 개인비서** 요청은 Phase 0에서 고른 과제로
+`references/agents.md`를 실행한다. 누락된 공개 정보, 예약·문의 링크, 입력란 이름을
+템플릿에서 고치고 같은 검사로 재확인한다. 브라우저에서는 확정·발송 전에 멈춘다.
+HTML 검사와 실제 서비스별 성공 여부를 따로 보고하고 미측정 서비스는 명시한다.
 
 ## Phase 4 — NEO (네이버)
 

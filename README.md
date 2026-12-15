@@ -19,6 +19,27 @@ When your agent does it, it's a skill.
 This skill runs in Codex and [Claude Code](https://claude.com/claude-code). Install it and
 your agent audits your site, fixes what's broken, and measures the results.
 
+## v1.5.0 · Can a personal AI assistant find your booking link?
+
+“Find the dinner price and a link to book.” Check the information needed for requests like
+this in Meta Muse, Claude Duet, ChatGPT Dots, Pickle, Keyring, Instinct and other assistants.
+The skill finds missing facts and links, fixes the public page and repeats the check.
+
+On December 15, 2026, we found a consultation link in the initial HTML of the
+[Alpsoft homepage](https://www.alpsoft.io/ko) and six labeled fields and a submit button
+on the [contact page](https://www.alpsoft.io/ko/contact). Run from this repository's root.
+
+```bash
+set -o pipefail
+curl -fsSL --compressed --max-time 20 https://www.alpsoft.io/ko |
+  python3 tools/agent_readability.py --text '기업의 AI 전환을 돕습니다.' --link '/ko/contact'
+curl -fsSL --compressed --max-time 20 https://www.alpsoft.io/ko/contact |
+  python3 tools/agent_readability.py --field '문의 유형' --field '이메일 *' --button '상담 요청 보내기'
+```
+
+These results cover the HTML check. Follow the [personal assistant guide](./references/en/agents.md)
+to measure browser navigation and actual answers from each assistant separately.
+
 ## Example audit · Alpsoft homepage
 
 On December 4, 2026, we checked the [Korean homepage for Alpsoft](https://www.alpsoft.io/ko) without running JavaScript.
@@ -132,6 +153,7 @@ references/
   seo.md              ← technical SEO checklist + real-world traps
   aeo.md              ← answer engine optimization (Bing WMT · AI Overviews · Copilot · E-E-A-T)
   geo.md              ← generative engine optimization (AI crawler policy · llms.txt · primary source)
+  agents.md           ← personal assistant checks for facts, links and form fields
   llmo.md             ← model-knowledge optimization (brand entity)
   neo-naver.md        ← Naver (Search Advisor · AI Briefing · blog two-track)
   content.md          ← content ops (sub-blog · content model · backlog · publish gate · refresh)
@@ -140,7 +162,7 @@ references/
 .codex-plugin/        ← Codex plugin manifest
 .agents/plugins/      ← Codex marketplace catalog
 .claude-plugin/       ← plugin & marketplace manifests (/plugin install support)
-tools/                ← repository checks (validate.py) + outbound domain allowlist
+tools/                ← assistant HTML checks (agent_readability.py) + repository checks (validate.py) + outbound domain allowlist
 tests/                ← unit tests for the checks
 .github/workflows/    ← CI: checks and tests on every push/PR, monthly crawler-table freshness
 ```

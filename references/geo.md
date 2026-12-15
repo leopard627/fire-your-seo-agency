@@ -1,8 +1,7 @@
 # GEO — 생성엔진 최적화 (ChatGPT · Perplexity · Claude)
 
-생성 AI가 브라우징·검색 도구로 웹을 읽을 때 **당신을 1차 소스로 인용**하게 만드는 레인.
-답변엔진(AEO)과 겹치지만, 생성엔진은 ① 크롤러 정책이 다르고 ② llms.txt를 읽으며
-③ "원출처"를 더 강하게 우대한다.
+생성 AI가 답변에 인용할 원출처를 제공하고, 개인비서가 필요한 사실과 다음 링크를 찾는지 확인한다.
+`llms.txt`는 보조 안내서다. 각 서비스가 읽는다고 가정하지 말고 공개 페이지 자체를 검사한다.
 
 ## 1. llms.txt
 
@@ -27,41 +26,37 @@
 
 ## 2. AI 크롤러 정책 결정
 
-AI 크롤러는 **용도가 세 종류**고, robots.txt 정책은 용도별로 나눠 짜야 한다.
-기본 무정책 = 우연에 맡기는 것:
+공개 페이지를 읽는 목적에 따라 정책을 나눈다. 브라우저 식별자는 로그 확인용이다.
 
-| 용도 | 대표 User-agent | 막으면 잃는 것 |
+| 용도 | 대표 User-agent | 확인할 내용 |
 |---|---|---|
-| **학습** (모델 훈련 데이터 수집) | GPTBot, ClaudeBot, Google-Extended, CCBot, Applebot-Extended | 미래 모델의 브랜드 인지 (LLMO) |
-| **검색 색인** (AI 검색의 자체 인덱스) | OAI-SearchBot, Claude-SearchBot, PerplexityBot | ChatGPT·Claude·Perplexity 검색 인용 |
-| **실시간 fetch** (사용자 질문 시 페이지 열람) | ChatGPT-User, Perplexity-User, Claude-User, Google-Agent | 답변 시점의 직접 인용·트래픽 |
+| **학습·데이터 수집** | GPTBot, ClaudeBot, Google-Extended, CCBot, Applebot-Extended, meta-externalagent | 학습·제품 개선에 대한 운영자 정책 |
+| **검색 색인** | OAI-SearchBot, Claude-SearchBot, PerplexityBot, meta-webindexer | 검색 결과와 인용에 쓰일 페이지 |
+| **사용자 요청으로 열람** | ChatGPT-User, Perplexity-User, Claude-User, meta-externalfetcher | 요청한 페이지의 응답 |
+| **사용자 위임 브라우저** | Claude-Agent, Google-Agent | 실제 브라우저에서 공개 페이지를 읽고 이동할 수 있는지 |
+
+기존 `User-agent: *`가 공개 경로를 허용한다면 새 비서마다 규칙을 추가할 필요가 없다.
+[robots.txt 표준](https://www.rfc-editor.org/rfc/rfc9309.html#section-2.2.1)에 따라 전용 그룹이
+있으면 공통 그룹의 제외 경로가 자동으로 상속되지 않는다. 아래는 공개 페이지를 허용하고
+비공개 경로를 제외하는 **예시**다. 실제 접근 권한은 서버에서 검사한다.
 
 ```
-# 인용 유입이 목표라면 전부 Allow가 기본값
-User-agent: GPTBot
+User-agent: *
 Allow: /
-User-agent: OAI-SearchBot
-Allow: /
-User-agent: ChatGPT-User
-Allow: /
-User-agent: ClaudeBot
-Allow: /
-User-agent: Claude-SearchBot
-Allow: /
-User-agent: Claude-User
-Allow: /
-User-agent: PerplexityBot
-Allow: /
-User-agent: Perplexity-User
-Allow: /
+Disallow: /private/
 ```
 
-콘텐츠가 자산이라 **학습만** 막고 싶다면 첫 행(학습용)만 Disallow — 검색·fetch를 같이
-막으면 인용 유입 자체가 죽는다. 명단은 변한다 — 아래 확인일을 보고 분기마다 각사 문서로 다시 확인하라.
+학습 정책은 별도로 결정한다. Meta의 `meta-externalagent`는 학습과 제품 개선용 색인에,
+`meta-webindexer`는 AI 검색에, `meta-externalfetcher`는 사용자 요청에 쓰인다.
+`Claude-Agent` 등 브라우저 접근은 [개인비서 진단](agents.md)에서 따로 확인한다.
+분기마다 공식 문서를 다시 확인한다.
 
-> 확인일: 2026-11-03 — 각사 공식 문서 기준: [OpenAI](https://developers.openai.com/api/docs/bots) ·
+> 확인일: 2026-12-15 — [OpenAI](https://developers.openai.com/api/docs/bots) ·
 > [Anthropic](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler) ·
-> [Google](https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers) ·
+> [Claude-Agent](https://support.claude.com/en/articles/18234133-how-do-anthropic-hosted-browsers-identify-themselves-when-they-browse-the-web-on-a-user-s-behalf) ·
+> [Meta](https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers) ·
+> [Google-Extended](https://developers.google.com/crawling/docs/google-extended) ·
+> [Google-Agent](https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers) ·
 > [Perplexity](https://docs.perplexity.ai/guides/bots) · [Apple](https://support.apple.com/en-us/119829) ·
 > [Common Crawl](https://commoncrawl.org/ccbot)
 
@@ -71,7 +66,7 @@ Allow: /
 - `Google-Extended`를 막아도 구글 검색 노출은 그대로다 — AI Overviews·AI 모드는 검색의 일부라
   Googlebot 규칙이 통제한다. AI 기능에 보이는 범위를 줄이려면 `nosnippet`·`data-nosnippet`·
   `max-snippet`을 쓴다
-- `ChatGPT-User`·`Perplexity-User`·`Google-Agent`는 사용자 요청으로 오기 때문에 **robots.txt를
+- `ChatGPT-User`·`Perplexity-User`·`meta-externalfetcher`·`Google-Agent`는 사용자 요청으로 오기 때문에 **robots.txt를
   따르지 않을 수 있다**고 각사가 밝힌다. Disallow로 막힌다고 가정하지 마라
   (`Claude-User`는 robots.txt를 따른다고 명시)
 - ⚠️ **CDN·WAF가 먼저 막는다**: Cloudflare 등의 봇 차단 설정이 AI 크롤러를 거부하면 robots.txt의
@@ -94,4 +89,4 @@ Allow: /
 ## 4. 검증
 
 - Perplexity·ChatGPT(검색 모드)에 실제 질문을 던져 출처 목록에 도메인이 뜨는지 확인
-- 안 뜨면: llms.txt 존재 → 크롤러 허용 → 해당 페이지 SSR 여부 → 경쟁 원출처 존재 순 점검
+- 인용이 없으면 크롤러 접근, 해당 페이지의 첫 HTML, 경쟁 원출처 순서로 점검

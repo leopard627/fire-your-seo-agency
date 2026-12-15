@@ -1,11 +1,11 @@
 {
   "name": "fire-your-seo-agency",
-  "version": "1.4.0",
-  "description": "Audit and improve search visibility across Google, Bing, AI answer engines and Naver.",
+  "version": "1.5.0",
+  "description": "Audit and improve search visibility across Google, Bing, AI answer engines and Naver. Check whether personal AI assistants can read key facts and follow links.",
   "license": "MIT",
   "skills": "./codex/skills/",
   "interface": {
     "displayName": "Fire Your SEO Agency",
-    "shortDescription": "Audit your site for search visibility and AI citations."
+    "shortDescription": "Check search visibility, AI citations and assistant access."
   }
 }

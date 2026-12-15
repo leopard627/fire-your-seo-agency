@@ -1,9 +1,9 @@
 {
   "name": "fire-your-seo-agency",
-  "description": "Fire your SEO agency — a Claude Code skill that audits and implements SEO·AEO·GEO·LLMO·NEO(Naver) itself: crawler-eye audit, intent landing pages, llms.txt, structured data, Naver AI Briefing, a content engine (sub-blog, question backlog, publish gate, refresh), and a measurement loop.",
-  "version": "1.4.0",
+  "description": "Fire your SEO agency — a Claude Code skill that audits and implements SEO·AEO·GEO·LLMO·NEO(Naver) itself: crawler-eye audit, intent landing pages, personal AI assistant checks, llms.txt, structured data, Naver AI Briefing, a content engine (sub-blog, question backlog, publish gate, refresh), and a measurement loop.",
+  "version": "1.5.0",
   "author": { "name": "leopard627" },
   "homepage": "https://github.com/leopard627/fire-your-seo-agency",
   "license": "MIT",
-  "keywords": ["seo", "aeo", "geo", "llmo", "naver", "llms-txt", "ai-search", "content-marketing", "blog"]
+  "keywords": ["seo", "aeo", "geo", "llmo", "naver", "llms-txt", "ai-search", "content-marketing", "blog", "ai-assistants"]
 }

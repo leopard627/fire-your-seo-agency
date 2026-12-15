@@ -5,6 +5,16 @@ Notable changes per release. Versions match the plugin tags
 `.claude-plugin/marketplace.json` and `.codex-plugin/plugin.json` must carry the same version, and
 `tools/validate.py` fails the build when they drift apart.
 
+## 1.5.0 — 2026-12-15
+
+- Added a personal AI assistant audit for Meta Muse, Claude Duet, ChatGPT Dots,
+  Pickle, Keyring, Instinct and other assistants. The playbook measures public HTML,
+  browser navigation and actual assistant results separately.
+- Added `tools/agent_readability.py`, a standard-library check for expected text,
+  named links, field labels and buttons, with regression tests and bilingual examples.
+- Updated the GEO guide and log command for Meta's three AI crawlers and the
+  Claude-Agent browser token. The command counts User-Agent matches by HTTP status.
+
 ## 1.4.0 — 2026-12-04
 
 - Added a Codex plugin and repository marketplace. The plugin uses the same audit

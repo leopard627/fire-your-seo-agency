@@ -15,17 +15,24 @@ If you don't capture the before state, you can never prove the effect:
   AI Briefing, and record cited-or-not as O/X
 - Index counts: `site:domain` result count + GSC indexed pages (check Bing with
   `site:` too)
-- **AI crawler visits**: the trend of GPTBot, PerplexityBot, ClaudeBot, etc. in your
-  server logs. Crawls come before citations — this is the leading indicator
+- **AI requests** belong to separate groups for search, training, user fetches and browsers.
+  A User-Agent match alone cannot prove a specific assistant visit or citation.
+- **[Personal assistant tasks](agents.md)** use the same URL and prompt before and after a change.
+  Record the date, service, facts and links in the HTML, browser navigation and whether the
+  assistant returned the expected facts and URL. Exclude untested cases from the success rate.
 
 ```bash
-# Count AI crawler visits in the access log (leading indicator)
-AI_BOTS='GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|CCBot|Google-Agent'
-grep -ciE "$AI_BOTS" access.log
-# Status-code breakdown — 403/429 means your CDN/WAF is blocking them (field 9 in combined log format)
-grep -iE "$AI_BOTS" access.log | awk '{print $9}' | sort | uniq -c
-# No log access? Substitute your host's bot-traffic breakdown (Cloudflare/Vercel etc.)
+# Count only User-Agent matches in standard combined logs.
+AI_BOTS='GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|PerplexityBot|Perplexity-User|CCBot|meta-externalagent|meta-webindexer|meta-externalfetcher|Claude-Agent|Google-Agent'
+awk -F'"' -v bots="$AI_BOTS" '
+  match(tolower($6), tolower(bots)) {
+    split($3, response, " ")
+    print substr(tolower($6), RSTART, RLENGTH), response[1]
+  }' access.log | sort | uniq -c
 ```
+
+Investigate 403/429 responses in the CDN, WAF and server logs for the affected path.
+If logs are unavailable, report only what your host's dashboard shows.
 
 ## 2. The re-measurement date is part of the work
 
